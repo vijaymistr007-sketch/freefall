@@ -255,7 +255,12 @@ class SkydiveSignalingTest {
                 "answer",
                 signaling.answer("offer", "Open Clock", SkydiveDisplay(640, 1152, 1080, 1920), supportsPinch = false),
             )
-            val session = Json.parseToJsonElement(bodies.single()).jsonObject.getValue("session").jsonObject
+            val session =
+                Json
+                    .parseToJsonElement(bodies.single())
+                    .jsonObject
+                    .getValue("session")
+                    .jsonObject
             assertEquals("my-model", session.str("model"))
         }
 }

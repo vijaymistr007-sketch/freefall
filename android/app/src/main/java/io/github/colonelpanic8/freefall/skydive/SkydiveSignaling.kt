@@ -102,18 +102,20 @@ class SkydiveSignaling(
                         val reason =
                             when (response.code) {
                                 401 -> if (customProvider) "The provider rejected the API key." else "Sign in to ChatGPT again."
-                                403 ->
+                                403 -> {
                                     if (customProvider) {
                                         "The provider denied Skydive access for this key or model."
                                     } else {
                                         "This ChatGPT account may not have Skydive access."
                                     }
-                                429 ->
+                                }
+                                429 -> {
                                     if (customProvider) {
                                         "The provider's Skydive usage limit was reached."
                                     } else {
                                         "The account has reached a Skydive usage limit."
                                     }
+                                }
                                 else -> "The experimental service rejected the screen session."
                             }
                         throw SkydiveFailure(t("Skydive HTTP %d. %s", response.code, t(reason)))
