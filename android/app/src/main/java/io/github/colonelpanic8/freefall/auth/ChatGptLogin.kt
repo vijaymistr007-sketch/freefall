@@ -30,10 +30,14 @@ fun interface ChatGptTokenSource {
     suspend fun current(): ChatGptTokens
 }
 
+fun interface RequestAuthorizer {
+    suspend fun authorize(builder: Request.Builder): Request.Builder
+}
+
 class SubscriptionAccess(
     private val tokens: ChatGptTokenSource,
-) {
-    suspend fun authorize(builder: Request.Builder): Request.Builder {
+) : RequestAuthorizer {
+    override suspend fun authorize(builder: Request.Builder): Request.Builder {
         val current = tokens.current()
         builder.header("Authorization", "Bearer ${current.accessToken}")
         builder.header("originator", ChatGpt.ORIGINATOR)

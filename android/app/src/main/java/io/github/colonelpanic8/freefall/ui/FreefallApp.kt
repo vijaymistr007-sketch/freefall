@@ -74,6 +74,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,8 +83,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import io.github.colonelpanic8.freefall.SessionUiState
-import io.github.colonelpanic8.freefall.auth.ChatGptAccount
+import io.github.colonelpanic8.freefall.auth.Account
+import io.github.colonelpanic8.freefall.auth.CustomProvider
 import io.github.colonelpanic8.freefall.auth.SignInState
+import io.github.colonelpanic8.freefall.auth.parseCustomProvider
 import io.github.colonelpanic8.freefall.control.ScreenControlStatus
 import io.github.colonelpanic8.freefall.control.ScreenPrimitives
 import io.github.colonelpanic8.freefall.control.ScreenRouteStatus
@@ -101,7 +105,7 @@ internal fun FreefallApp(
     session: SessionUiState,
     virtualPreview: VirtualPreviewFrame?,
     settings: SettingsSnapshot,
-    account: ChatGptAccount?,
+    account: Account?,
     signInState: SignInState,
     screenControl: ScreenControlStatus,
     canDrawOverlay: Boolean,
@@ -114,6 +118,7 @@ internal fun FreefallApp(
     onCloseSettings: () -> Unit,
     onStartSignIn: () -> Unit,
     onCancelSignIn: () -> Unit,
+    onSaveCustomProvider: (CustomProvider) -> Unit,
     onSignOut: () -> Unit,
     onRequestShizuku: () -> Unit,
     onOpenShizuku: () -> Unit,
@@ -225,6 +230,7 @@ internal fun FreefallApp(
                             lastSummary = session.lastResult?.summary,
                             onStartSignIn = onStartSignIn,
                             onCancelSignIn = onCancelSignIn,
+                            onSaveCustomProvider = onSaveCustomProvider,
                             onRequestShizuku = onRequestShizuku,
                             onOpenShizuku = onOpenShizuku,
                             onRestartShizuku = onRestartShizuku,
@@ -472,7 +478,7 @@ private fun FreefallTopBar(
 @Composable
 private fun ReadyAndSetupContent(
     settings: SettingsSnapshot,
-    account: ChatGptAccount?,
+    account: Account?,
     signInState: SignInState,
     screenControl: ScreenControlStatus,
     canDrawOverlay: Boolean,
@@ -482,6 +488,7 @@ private fun ReadyAndSetupContent(
     lastSummary: String?,
     onStartSignIn: () -> Unit,
     onCancelSignIn: () -> Unit,
+    onSaveCustomProvider: (CustomProvider) -> Unit,
     onRequestShizuku: () -> Unit,
     onOpenShizuku: () -> Unit,
     onRestartShizuku: () -> Unit,
@@ -499,9 +506,7 @@ private fun ReadyAndSetupContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatusChip(
-            label =
-                account?.plan?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" }
-                    ?: if (account != null) "ChatGPT" else t("Sign in"),
+            label = account?.label ?: t("Sign in"),
             active = account != null,
             accent = if (account != null) colors.primary else extra.amber,
             onClick = { if (account == null) onStartSignIn() else onOpenSettings() },
@@ -539,6 +544,7 @@ private fun ReadyAndSetupContent(
             onStartSignIn = onStartSignIn,
             onCancelSignIn = onCancelSignIn,
         )
+        CustomProviderCard(onSave = onSaveCustomProvider)
     } else if (!screenControl.ready) {
         val shizukuRoute = screenControl.routes.firstOrNull { it.id == "shizuku" }
         val shizukuErrored = shizukuSupported && shizukuRoute?.health == ScreenRouteStatus.Health.ERROR
@@ -823,6 +829,91 @@ private fun SignInCard(
                         Text(t("Try again"))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomProviderCard(onSave: (CustomProvider) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    var name by rememberSaveable { mutableStateOf("") }
+    var baseUrl by rememberSaveable { mutableStateOf("") }
+    var apiKey by remember { mutableStateOf("") }
+    var model by rememberSaveable { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    BorderedCard {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(t("Custom provider"), style = MaterialTheme.typography.titleMedium)
+            Text(
+                t("Use your own Skydive-compatible endpoint, API key and model."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+            Text(
+                t("Freefall calls <base>/realtime/sd with this key and model."),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(t("Provider name (optional)")) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = baseUrl,
+                onValueChange = {
+                    baseUrl = it
+                    error = null
+                },
+                label = { Text(t("Base URL")) },
+                placeholder = { Text(t("e.g. https://api.example.com/v1")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = apiKey,
+                onValueChange = {
+                    apiKey = it
+                    error = null
+                },
+                label = { Text(t("API key")) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = model,
+                onValueChange = {
+                    model = it
+                    error = null
+                },
+                label = { Text(t("Model")) },
+                placeholder = { Text(t("e.g. skydive")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            error?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.error)
+            }
+            Button(
+                onClick = {
+                    parseCustomProvider(name, baseUrl, apiKey, model)
+                        .onSuccess(onSave)
+                        .onFailure { error = it.message ?: t("Enter a valid provider configuration.") }
+                },
+                shape = CircleShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(t("Save and sign in"), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

@@ -61,7 +61,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import io.github.colonelpanic8.freefall.auth.ChatGptAccount
+import io.github.colonelpanic8.freefall.auth.Account
+import io.github.colonelpanic8.freefall.auth.CustomProviderAccount
 import io.github.colonelpanic8.freefall.control.ScreenControlStatus
 import io.github.colonelpanic8.freefall.control.ScreenRouteStatus
 import io.github.colonelpanic8.freefall.data.FreefallSettings
@@ -119,7 +120,7 @@ private enum class SettingsPage {
 @Composable
 internal fun SettingsSheet(
     settings: SettingsSnapshot,
-    account: ChatGptAccount?,
+    account: Account?,
     screenControl: ScreenControlStatus,
     canDrawOverlay: Boolean,
     canReadNotifications: Boolean,
@@ -459,7 +460,11 @@ internal fun SettingsSheet(
                         Column(Modifier.weight(1f)) {
                             Text(account.description, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                t("ChatGPT subscription · Skydive WebRTC"),
+                                if (account is CustomProviderAccount) {
+                                    t("Custom provider · %s", account.provider.model)
+                                } else {
+                                    t("ChatGPT subscription · Skydive WebRTC")
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -549,7 +554,7 @@ private fun VoiceAssistantSettingsPage(
         BorderedCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    if (signedIn) t("Signed in to ChatGPT") else t("Sign in to ChatGPT on the main screen."),
+                    if (signedIn) t("Signed in") else t("Sign in on the main screen."),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

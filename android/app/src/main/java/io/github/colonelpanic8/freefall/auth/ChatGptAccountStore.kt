@@ -19,14 +19,18 @@ import java.io.IOException
 data class ChatGptAccount(
     val email: String?,
     val plan: String?,
-) {
-    val description: String
+) : Account {
+    private val planLabel: String?
+        get() = plan?.takeIf { it.isNotBlank() }?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" }
+
+    override val description: String
         get() =
             listOfNotNull(
-                plan?.takeIf { it.isNotBlank() }?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" }
-                    ?: t("ChatGPT account"),
+                planLabel ?: t("ChatGPT account"),
                 email?.takeIf { it.isNotBlank() },
             ).joinToString(" · ")
+
+    override val label: String get() = planLabel ?: "ChatGPT"
 }
 
 class ChatGptAccountStore(

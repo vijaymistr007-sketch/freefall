@@ -1,7 +1,7 @@
 package io.github.colonelpanic8.freefall.skydive
 
 import io.github.colonelpanic8.freefall.BuildConfig
-import io.github.colonelpanic8.freefall.auth.SubscriptionAccess
+import io.github.colonelpanic8.freefall.auth.RequestAuthorizer
 import io.github.colonelpanic8.freefall.auth.awaitResponse
 import io.github.colonelpanic8.freefall.auth.obj
 import io.github.colonelpanic8.freefall.auth.str
@@ -32,9 +32,9 @@ internal class OfferNotSent(
     cause: Throwable? = null,
 ) : IOException("The network changed before signaling.", cause)
 
-/** Subscription-only SkydiveEvents/1 WebRTC signaling endpoint (`POST /realtime/sd`). */
+/** SkydiveEvents/1 WebRTC signaling endpoint (`POST /realtime/sd`). */
 class SkydiveSignaling(
-    private val access: SubscriptionAccess,
+    private val access: RequestAuthorizer,
     private val effort: String,
     client: OkHttpClient = OkHttpClient(),
     private val replies: Replies = Replies.OVERLAY,
@@ -42,6 +42,8 @@ class SkydiveSignaling(
     private val ttsReplies: Boolean = false,
     private val notificationsSummary: () -> String? = { null },
     private val endpointUrl: String = "https://chatgpt.com/realtime/sd",
+    private val model: String? = null,
+    private val customProvider: Boolean = false,
 ) : SkydiveSignaler {
     enum class Replies(
         val instruction: String,
@@ -99,12 +101,22 @@ class SkydiveSignaling(
                     if (!response.isSuccessful) {
                         val reason =
                             when (response.code) {
-                                401 -> "Sign in to ChatGPT again."
-                                403 -> "This ChatGPT account may not have Skydive access."
-                                429 -> "The account has reached a Skydive usage limit."
+                                401 -> if (customProvider) "The provider rejected the API key." else "Sign in to ChatGPT again."
+                                403 ->
+                                    if (customProvider) {
+                                        "The provider denied Skydive access for this key or model."
+                                    } else {
+                                        "This ChatGPT account may not have Skydive access."
+                                    }
+                                429 ->
+                                    if (customProvider) {
+                                        "The provider's Skydive usage limit was reached."
+                                    } else {
+                                        "The account has reached a Skydive usage limit."
+                                    }
                                 else -> "The experimental service rejected the screen session."
                             }
-                        throw SkydiveFailure(t("Skydive HTTP %d. %s", response.code, reason))
+                        throw SkydiveFailure(t("Skydive HTTP %d. %s", response.code, t(reason)))
                     }
                     val answer =
                         Json
@@ -129,6 +141,7 @@ class SkydiveSignaling(
         buildJsonObject {
             putJsonObject("session") {
                 put("type", "skydive")
+                model?.takeIf { it.isNotBlank() }?.let { put("model", it) }
                 putJsonObject("computer") {
                     put("platform", "macos")
                     put("reasoning_effort", effort)

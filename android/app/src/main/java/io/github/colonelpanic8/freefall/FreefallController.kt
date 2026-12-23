@@ -14,9 +14,13 @@ import androidx.core.content.ContextCompat
 import io.github.colonelpanic8.freefall.assistant.AssistantCuePlayer
 import io.github.colonelpanic8.freefall.assistant.AssistantCueTracker
 import io.github.colonelpanic8.freefall.assistant.HeadsetRequest
-import io.github.colonelpanic8.freefall.auth.ChatGptAccount
+import io.github.colonelpanic8.freefall.auth.Account
 import io.github.colonelpanic8.freefall.auth.ChatGptAccountStore
 import io.github.colonelpanic8.freefall.auth.ChatGptSignIn
+import io.github.colonelpanic8.freefall.auth.CustomProvider
+import io.github.colonelpanic8.freefall.auth.CustomProviderAccess
+import io.github.colonelpanic8.freefall.auth.CustomProviderAccount
+import io.github.colonelpanic8.freefall.auth.CustomProviderStore
 import io.github.colonelpanic8.freefall.auth.SignInState
 import io.github.colonelpanic8.freefall.auth.SubscriptionAccess
 import io.github.colonelpanic8.freefall.control.PortalClient
@@ -54,8 +58,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
@@ -133,13 +140,20 @@ class FreefallController(
     private val app: Context,
     val settings: FreefallSettings,
     val accountStore: ChatGptAccountStore,
+    val providerStore: CustomProviderStore,
     val shizukuHost: ShizukuControlHost?,
     private val webRtcFactory: ScreenWebRtcFactory,
     val backgroundSince: StateFlow<Long?>,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val portalHttp by lazy { OkHttpClient() }
-    private val signInHelper = ChatGptSignIn(save = accountStore::save)
+    private val signInHelper =
+        ChatGptSignIn(
+            save = { tokens ->
+                providerStore.clear()
+                accountStore.save(tokens)
+            },
+        )
     private var signInJob: Job? = null
 
     private val mutableSession = MutableStateFlow(SessionUiState())
@@ -151,8 +165,16 @@ class FreefallController(
     private val mutableVirtualPreview = MutableStateFlow<VirtualPreviewFrame?>(null)
     val virtualPreview: StateFlow<VirtualPreviewFrame?> = mutableVirtualPreview.asStateFlow()
 
-    val account: StateFlow<ChatGptAccount?> = accountStore.account
+    val account: StateFlow<Account?> =
+        combine(accountStore.account, providerStore.provider) { chatgpt, provider ->
+            chatgpt ?: provider?.let(::CustomProviderAccount)
+        }.stateIn(
+            scope,
+            SharingStarted.Eagerly,
+            accountStore.account.value ?: providerStore.provider.value?.let(::CustomProviderAccount),
+        )
     val signInState: StateFlow<SignInState> = signInHelper.state
+    private val signedIn get() = accountStore.signedIn || providerStore.signedIn
     val virtualDisplaySupported: Boolean get() = shizukuHost != null && Build.VERSION.SDK_INT >= 33
 
     @Volatile private var current: SessionAttempt? = null
@@ -207,6 +229,14 @@ class FreefallController(
         cancelSignIn()
         endSession()
         accountStore.clear()
+        providerStore.clear()
+    }
+
+    fun saveCustomProvider(provider: CustomProvider) {
+        cancelSignIn()
+        endSession()
+        accountStore.clear()
+        providerStore.save(provider)
     }
 
     fun requestShizukuAccess() {
@@ -323,8 +353,8 @@ class FreefallController(
         profile: SessionProfile,
         returnToSharedApp: () -> Unit,
     ) {
-        if (!accountStore.signedIn) {
-            mutableSession.value = mutableSession.value.copy(errorBanner = t("Sign in to ChatGPT before starting Freefall."))
+        if (!signedIn) {
+            mutableSession.value = mutableSession.value.copy(errorBanner = t("Sign in before starting Freefall."))
             return
         }
         val assistantMode = profile.mode == SessionMode.VOICE_ASSISTANT
@@ -497,8 +527,8 @@ class FreefallController(
         val locked = fromKeyguard || keyguard.isKeyguardLocked || keyguard.isDeviceLocked || !power.isInteractive
         if (locked && !settings.current.allowLockedAssistant) return AssistantLaunchResult.NeedsSetup(t(LOCKED_SETUP))
         if (mutableSession.value.active) return AssistantLaunchResult.AlreadyActive
-        if (!accountStore.signedIn) {
-            return AssistantLaunchResult.NeedsSetup(t("Open Freefall to sign in to ChatGPT."))
+        if (!signedIn) {
+            return AssistantLaunchResult.NeedsSetup(t("Open Freefall to sign in."))
         }
         val handsFree = settings.current.assistantHandsFree
         if (handsFree && !virtualDisplaySupported) {
@@ -722,9 +752,15 @@ class FreefallController(
                     }
                 }
             }
+        val provider = providerStore.provider.value
         val signaling =
             SkydiveSignaling(
-                access = SubscriptionAccess(accountStore),
+                access =
+                    if (provider != null) {
+                        CustomProviderAccess { providerStore.provider.value }
+                    } else {
+                        SubscriptionAccess(accountStore)
+                    },
                 effort = current.effort,
                 replies =
                     if (!virtual && overlayPermissionGranted(app)) {
@@ -743,6 +779,9 @@ class FreefallController(
                         null
                     }
                 },
+                endpointUrl = provider?.endpointUrl ?: "https://chatgpt.com/realtime/sd",
+                model = provider?.model,
+                customProvider = provider != null,
             )
         return AndroidSkydiveSession(
             context = app,
@@ -759,7 +798,7 @@ class FreefallController(
                 when {
                     !owns(attempt) -> t("This session has ended.")
                     virtual && !lockedOperationAllowed() -> t(LOCKED_SETUP)
-                    !accountStore.signedIn -> t("Freefall stopped because you signed out of ChatGPT.")
+                    !signedIn -> t("Freefall stopped because you signed out.")
                     else -> null
                 }
             },

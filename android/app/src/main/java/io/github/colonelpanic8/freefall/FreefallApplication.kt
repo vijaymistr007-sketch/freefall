@@ -3,6 +3,7 @@ package io.github.colonelpanic8.freefall
 import android.app.Application
 import android.os.Build
 import io.github.colonelpanic8.freefall.auth.ChatGptAccountStore
+import io.github.colonelpanic8.freefall.auth.CustomProviderStore
 import io.github.colonelpanic8.freefall.control.ShizukuControlHost
 import io.github.colonelpanic8.freefall.data.FreefallSettings
 import io.github.colonelpanic8.freefall.service.FreefallService
@@ -19,6 +20,7 @@ class FreefallApplication :
 
     val settings by lazy { FreefallSettings(this) }
     val accountStore by lazy { ChatGptAccountStore(this) }
+    val providerStore by lazy { CustomProviderStore(this) }
     val webRtcFactory by lazy { ScreenWebRtcFactory(this) }
 
     val shizukuHost: ShizukuControlHost? by lazy {
@@ -34,6 +36,7 @@ class FreefallApplication :
             app = this,
             settings = settings,
             accountStore = accountStore,
+            providerStore = providerStore,
             shizukuHost = shizukuHost,
             webRtcFactory = webRtcFactory,
             backgroundSince = backgroundSince,

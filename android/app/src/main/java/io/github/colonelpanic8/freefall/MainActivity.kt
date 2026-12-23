@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
                     onCloseSettings = { settingsOpen = false },
                     onStartSignIn = controller::startSignIn,
                     onCancelSignIn = controller::cancelSignIn,
+                    onSaveCustomProvider = controller::saveCustomProvider,
                     onSignOut = controller::signOut,
                     onRequestShizuku = controller::requestShizukuAccess,
                     onOpenShizuku = controller::openShizukuApp,

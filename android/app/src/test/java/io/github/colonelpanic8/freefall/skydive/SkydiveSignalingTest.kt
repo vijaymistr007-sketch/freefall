@@ -2,6 +2,8 @@ package io.github.colonelpanic8.freefall.skydive
 
 import io.github.colonelpanic8.freefall.auth.ChatGptTokenSource
 import io.github.colonelpanic8.freefall.auth.ChatGptTokens
+import io.github.colonelpanic8.freefall.auth.CustomProvider
+import io.github.colonelpanic8.freefall.auth.CustomProviderAccess
 import io.github.colonelpanic8.freefall.auth.SubscriptionAccess
 import io.github.colonelpanic8.freefall.auth.obj
 import io.github.colonelpanic8.freefall.auth.str
@@ -215,5 +217,45 @@ class SkydiveSignalingTest {
             assertEquals("offer", request.obj("transport")?.str("sdp"))
             assertEquals("0", request.obj("transport")?.get("dcid").toString())
             assertFalse(bodies.last().contains("Open Clock"))
+        }
+
+    @Test
+    fun `custom provider sends its model and bearer key to its endpoint`() =
+        runTest {
+            val provider = CustomProvider("Relay", "https://api.example.test/v1", "secret-key", "my-model")
+            val bodies = mutableListOf<String>()
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        val request = chain.request()
+                        assertEquals("https://api.example.test/v1/realtime/sd", request.url.toString())
+                        assertEquals("Bearer secret-key", request.header("Authorization"))
+                        assertNull(request.header("chatgpt-account-id"))
+                        bodies += Buffer().also { request.body!!.writeTo(it) }.readUtf8()
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .message("answer")
+                            .code(200)
+                            .body("""{"transport":{"sdp":"answer"}}""".toResponseBody())
+                            .build()
+                    }.build()
+            val signaling =
+                SkydiveSignaling(
+                    access = CustomProviderAccess { provider },
+                    effort = "low",
+                    client = client,
+                    endpointUrl = provider.endpointUrl,
+                    model = provider.model,
+                    customProvider = true,
+                )
+            assertEquals(
+                "answer",
+                signaling.answer("offer", "Open Clock", SkydiveDisplay(640, 1152, 1080, 1920), supportsPinch = false),
+            )
+            val session = Json.parseToJsonElement(bodies.single()).jsonObject.getValue("session").jsonObject
+            assertEquals("my-model", session.str("model"))
         }
 }
