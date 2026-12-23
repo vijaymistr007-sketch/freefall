@@ -2,7 +2,7 @@ package io.github.colonelpanic8.freefall
 
 import java.util.Locale
 
-/** Returns the Chinese UI text for [en] when the device language is Chinese, otherwise [en]. */
+/** Chinese UI text for [en] when the device language is Chinese, otherwise [en]. */
 fun t(en: String): String = if (Locale.getDefault().language == "zh") ZH[en] ?: en else en
 
 /** Formats the localized text for [en] with [args]. */
