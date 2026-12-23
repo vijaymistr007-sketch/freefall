@@ -3,6 +3,7 @@ package io.github.colonelpanic8.freefall.skydive
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -193,7 +194,7 @@ internal class SkydivePeer(
 
     private val connection =
         factory.createPeerConnection(PeerConnection.RTCConfiguration(emptyList()), observer)
-            ?: throw SkydiveFailure("Android could not create the Skydive WebRTC connection.")
+            ?: throw SkydiveFailure(t("Android could not create the Skydive WebRTC connection."))
     private val source = factory.createVideoSource(true)
     private val track = factory.createVideoTrack("freefall-screen", source)
     private val audioSource = factory.createAudioSource(MediaConstraints())
@@ -220,7 +221,7 @@ internal class SkydivePeer(
                 it.name.equals("rtx", true) || (it.name.equals("H264", true) && it.parameters["packetization-mode"] == "1")
             }
         if (codecs.none { it.name.equals("H264", true) } || video.setCodecPreferences(codecs).isError) {
-            throw SkydiveFailure("Freefall needs an H.264 screen encoder. WebRTC found none on this phone.")
+            throw SkydiveFailure(t("Freefall needs an H.264 screen encoder. WebRTC found none on this phone."))
         }
         val dc =
             connection.createDataChannel(
@@ -262,8 +263,8 @@ internal class SkydivePeer(
                         val event = runCatching { Json.parseToJsonElement(message) as? JsonObject }.getOrNull()
                         when ((event?.get("type") as? JsonPrimitive)?.content) {
                             "session.created" -> created.complete(Unit)
-                            "error" -> disconnected(SkydiveFailure("Skydive rejected the session during startup."))
-                            "session.closed" -> disconnected(SkydiveFailure("Skydive closed the session during startup."))
+                            "error" -> disconnected(SkydiveFailure(t("Skydive rejected the session during startup.")))
+                            "session.closed" -> disconnected(SkydiveFailure(t("Skydive closed the session during startup.")))
                         }
                     }
                     events.trySend(message)
@@ -276,7 +277,9 @@ internal class SkydivePeer(
                 applyDescription { connection.setLocalDescription(it, offer) }
                 val complete = gathering.await()
                 if (opened.isCancelled) throw SkydiveDisconnected()
-                val description = connection.localDescription?.description ?: throw SkydiveFailure("WebRTC did not produce a screen offer.")
+                val description =
+                    connection.localDescription?.description
+                        ?: throw SkydiveFailure(t("WebRTC did not produce a screen offer."))
                 val count = description.lineSequence().count { it.startsWith("a=candidate:") }
                 Log.i(TAG, "ICE gathering complete=$complete candidates=$count")
                 if (count == 0) throw OfferNotSent()

@@ -19,6 +19,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.colonelpanic8.freefall.MainActivity
 import io.github.colonelpanic8.freefall.R
+import io.github.colonelpanic8.freefall.t
 
 data class NotificationSnapshot(
     val title: String,
@@ -148,7 +149,7 @@ class FreefallService : Service() {
     private fun tryPromote(mode: ServiceCoverage): Boolean {
         val content =
             host?.notificationSnapshot()
-                ?: NotificationSnapshot("Freefall · Connecting", "Sharing your screen", false, false, false)
+                ?: NotificationSnapshot(t("Freefall · Connecting"), t("Sharing your screen"), false, false, false)
         val wantedMic = host?.wantsMicrophone() == true
         try {
             bind(buildNotification(content), mode, wantedMic)
@@ -228,16 +229,16 @@ class FreefallService : Service() {
                 .setShowWhen(false)
                 .setContentIntent(openIntent)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-                .addAction(0, "End Freefall", actionIntent(ACTION_END))
+                .addAction(0, t("End Freefall"), actionIntent(ACTION_END))
                 .setPriority(NotificationCompat.PRIORITY_LOW)
 
         if (snapshot.canInterrupt) {
-            builder.addAction(0, "Interrupt", actionIntent(ACTION_INTERRUPT))
+            builder.addAction(0, t("Interrupt"), actionIntent(ACTION_INTERRUPT))
         }
         if (!snapshot.pausedInApp && snapshot.canToggleMic) {
-            builder.addAction(0, if (snapshot.micMuted) "Unmute" else "Mute", actionIntent(ACTION_TOGGLE_MIC))
+            builder.addAction(0, if (snapshot.micMuted) t("Unmute") else t("Mute"), actionIntent(ACTION_TOGGLE_MIC))
         } else if (snapshot.pausedInApp) {
-            builder.addAction(0, "Open", openIntent)
+            builder.addAction(0, t("Open"), openIntent)
         }
         return builder.build()
     }
@@ -280,7 +281,7 @@ class FreefallService : Service() {
         coverage = ServiceCoverage.NONE
         if (instance === this) instance = null
         if (unexpected) {
-            host?.onServiceStoppedUnexpectedly("Android stopped Freefall's background session service.")
+            host?.onServiceStoppedUnexpectedly(t("Android stopped Freefall's background session service."))
         }
         super.onDestroy()
     }
@@ -296,7 +297,7 @@ class FreefallService : Service() {
         if (startId < ownerStart || gate.current?.id != owner || coverage == ServiceCoverage.NONE) return
         if (host?.isSessionActive() == true) {
             if (tryPromote(ServiceCoverage.LONG_RUNNING)) return
-            host?.onServiceStoppedUnexpectedly(START_DENIED)
+            host?.onServiceStoppedUnexpectedly(t(START_DENIED))
         }
         stopCoverage()
     }
@@ -323,8 +324,8 @@ class FreefallService : Service() {
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Live screen session", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Shown while Freefall is sharing your screen with Skydive."
+                NotificationChannel(CHANNEL_ID, t("Live screen session"), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = t("Shown while Freefall is sharing your screen with Skydive.")
                 },
             )
         }

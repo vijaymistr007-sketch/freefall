@@ -1,5 +1,6 @@
 package io.github.colonelpanic8.freefall.control
 
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -34,13 +35,13 @@ class PortalCommandFailure(
     val dispatched: Boolean = true,
     val recoverable: Boolean = false,
     val repaired: Boolean = false,
-) : Exception("Screen control refused the command: $detail")
+) : Exception(t("Screen control refused the command: %s", detail))
 
 enum class PortalHealth { READY, UNAUTHORIZED, UNREACHABLE }
 
 class CaptureRejected(
     val secure: Boolean,
-) : Exception("Screen capture was rejected.")
+) : Exception(t("Screen capture was rejected."))
 
 /** Same-phone loopback HTTP client for Portal. */
 class PortalClient(
@@ -152,7 +153,7 @@ class PortalClient(
         params: JsonObject? = null,
     ): ByteArray {
         val credential = token().trim()
-        check(credential.isNotBlank()) { "Provision the Portal bearer token in Freefall settings." }
+        check(credential.isNotBlank()) { t("Provision the Portal bearer token in Freefall settings.") }
         val builder = Request.Builder().url(checkNotNull(origin.resolve(path))).header("Authorization", "Bearer $credential")
         if (params != null) builder.post(asciiJson(params).toRequestBody("application/json".toMediaType()))
         val call = http.newCall(builder.build())
@@ -164,7 +165,9 @@ class PortalClient(
                         call: Call,
                         e: IOException,
                     ) {
-                        continuation.resumeWithException(IOException("Portal did not respond on port $port (${e.javaClass.simpleName})"))
+                        continuation.resumeWithException(
+                            IOException(t("Portal did not respond on port %d (%s)", port, e.javaClass.simpleName)),
+                        )
                     }
 
                     override fun onResponse(
@@ -174,9 +177,9 @@ class PortalClient(
                         continuation.resumeWith(
                             runCatching {
                                 response.use {
-                                    check(it.isSuccessful) { "Portal HTTP ${it.code}" }
+                                    check(it.isSuccessful) { t("Portal HTTP %d", it.code) }
                                     val source = it.body.source()
-                                    check(!source.request(MAX_RESPONSE_BYTES + 1)) { "Portal response exceeds the byte limit" }
+                                    check(!source.request(MAX_RESPONSE_BYTES + 1)) { t("Portal response exceeds the byte limit") }
                                     source.readByteArray()
                                 }
                             },

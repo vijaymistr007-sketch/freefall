@@ -5,6 +5,7 @@ import io.github.colonelpanic8.freefall.auth.SubscriptionAccess
 import io.github.colonelpanic8.freefall.auth.awaitResponse
 import io.github.colonelpanic8.freefall.auth.obj
 import io.github.colonelpanic8.freefall.auth.str
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -103,7 +104,7 @@ class SkydiveSignaling(
                                 429 -> "The account has reached a Skydive usage limit."
                                 else -> "The experimental service rejected the screen session."
                             }
-                        throw SkydiveFailure("Skydive HTTP ${response.code}. $reason")
+                        throw SkydiveFailure(t("Skydive HTTP %d. %s", response.code, reason))
                     }
                     val answer =
                         Json
@@ -111,11 +112,11 @@ class SkydiveSignaling(
                             .jsonObject
                             .obj("transport")
                             ?.str("sdp")
-                    answer?.takeIf { it.isNotBlank() } ?: throw SkydiveFailure("Skydive returned no WebRTC answer.")
+                    answer?.takeIf { it.isNotBlank() } ?: throw SkydiveFailure(t("Skydive returned no WebRTC answer."))
                 }
             } catch (error: IOException) {
                 if (!submitted.get()) throw OfferNotSent(error)
-                throw SkydiveFailure("The connection dropped while starting Skydive. Try again.")
+                throw SkydiveFailure(t("The connection dropped while starting Skydive. Try again."))
             }
         }
 

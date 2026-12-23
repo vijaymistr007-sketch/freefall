@@ -30,6 +30,7 @@ import io.github.colonelpanic8.freefall.SessionUiState
 import io.github.colonelpanic8.freefall.data.TtsMode
 import io.github.colonelpanic8.freefall.skydive.FreefallTts
 import io.github.colonelpanic8.freefall.skydive.SessionPhase
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -158,7 +159,7 @@ internal class AssistantCard(
             }
         val body =
             TextView(context).apply {
-                text = "Starting Freefall…"
+                text = t("Starting Freefall…")
                 setTextColor(Color.rgb(196, 204, 214))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 maxLines = 4
@@ -179,7 +180,7 @@ internal class AssistantCard(
             onClick: () -> Unit,
         ): TextView =
             TextView(context).apply {
-                text = label
+                text = t(label)
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 setTypeface(typeface, Typeface.BOLD)
@@ -334,33 +335,33 @@ internal class AssistantCard(
         }
         val suffix =
             when {
-                state.assistantMode -> " · Voice assistant"
-                state.virtualDisplay -> " · Virtual display"
+                state.assistantMode -> t(" · Voice assistant")
+                state.virtualDisplay -> t(" · Virtual display")
                 else -> ""
             }
         titleView?.text =
             when {
-                !state.active -> "Freefall stopped"
-                state.phase == SessionPhase.CONNECTING -> "Connecting$suffix"
-                state.speaking -> "Speaking$suffix"
-                state.phase == SessionPhase.ACTING -> "Acting$suffix"
-                state.micIssue != null -> "Microphone unavailable"
-                state.phase == SessionPhase.THINKING -> "Thinking$suffix"
-                state.micMuted -> "Mic muted$suffix"
-                else -> "Listening$suffix"
+                !state.active -> t("Freefall stopped")
+                state.phase == SessionPhase.CONNECTING -> t("Connecting%s", suffix)
+                state.speaking -> t("Speaking%s", suffix)
+                state.phase == SessionPhase.ACTING -> t("Acting%s", suffix)
+                state.micIssue != null -> t("Microphone unavailable")
+                state.phase == SessionPhase.THINKING -> t("Thinking%s", suffix)
+                state.micMuted -> t("Mic muted%s", suffix)
+                else -> t("Listening%s", suffix)
             }
         bodyView?.text =
             when {
-                !state.active -> state.errorBanner ?: state.latestReply ?: state.lastResult?.summary ?: "Session ended."
+                !state.active -> state.errorBanner ?: state.latestReply ?: state.lastResult?.summary ?: t("Session ended.")
                 state.micIssue != null -> state.micIssue
                 state.phase == SessionPhase.CONNECTING -> state.statusLine
                 !state.latestReply.isNullOrBlank() -> state.latestReply
                 state.statusLine.isNotBlank() -> state.statusLine
-                else -> "Speak a request for Freefall."
+                else -> t("Speak a request for Freefall.")
             }
         interruptButton?.visibility = if (state.canInterrupt) View.VISIBLE else View.GONE
         muteButton?.visibility = if (state.active) View.VISIBLE else View.GONE
-        muteButton?.text = if (state.micMuted) "Unmute" else "Mute"
+        muteButton?.text = if (state.micMuted) t("Unmute") else t("Mute")
         endButton?.visibility = if (state.active) View.VISIBLE else View.GONE
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freefall</string>
+    <string name="hud_reasoning_effort">推理强度</string>
+    <string name="hud_next_session">下次会话生效</string>
+    <string name="hud_rest_as">休眠样式</string>
+    <string name="hud_all_settings">Freefall 的全部设置</string>
+</resources>

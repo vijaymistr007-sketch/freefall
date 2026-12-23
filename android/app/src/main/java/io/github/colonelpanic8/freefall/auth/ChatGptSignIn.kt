@@ -1,5 +1,6 @@
 package io.github.colonelpanic8.freefall.auth
 
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,10 +34,10 @@ class ChatGptSignIn(
             try {
                 login.requestCode()
             } catch (error: IllegalStateException) {
-                mutable.value = SignInState.Failed(error.message ?: "ChatGPT sign-in failed.")
+                mutable.value = SignInState.Failed(error.message ?: t("ChatGPT sign-in failed."))
                 return false
             } catch (_: IOException) {
-                mutable.value = SignInState.Failed("ChatGPT sign-in could not reach the network.")
+                mutable.value = SignInState.Failed(t("ChatGPT sign-in could not reach the network."))
                 return false
             }
         mutable.value = SignInState.Waiting(code.userCode, code.verificationUrl)
@@ -45,10 +46,10 @@ class ChatGptSignIn(
             mutable.value = SignInState.Idle
             true
         } catch (error: IllegalStateException) {
-            mutable.value = SignInState.Failed(error.message ?: "ChatGPT sign-in failed.")
+            mutable.value = SignInState.Failed(error.message ?: t("ChatGPT sign-in failed."))
             false
         } catch (_: IOException) {
-            mutable.value = SignInState.Failed("ChatGPT sign-in could not reach the network.")
+            mutable.value = SignInState.Failed(t("ChatGPT sign-in could not reach the network."))
             false
         }
     }

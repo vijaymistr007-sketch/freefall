@@ -2,6 +2,7 @@ package io.github.colonelpanic8.freefall.skydive
 
 import io.github.colonelpanic8.freefall.control.PortalCommand
 import io.github.colonelpanic8.freefall.control.ScreenPoint
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.channels.ReceiveChannel
 
 /** One fixed mapping for a session. Rotation or folding requires a new offer and cursor. */
@@ -119,4 +120,4 @@ class SkydiveRejected(
     val reason: String,
 ) : IllegalArgumentException(reason)
 
-class SkydiveDisconnected : SkydiveFailure("Skydive disconnected before reporting a result.")
+class SkydiveDisconnected : SkydiveFailure(t("Skydive disconnected before reporting a result."))

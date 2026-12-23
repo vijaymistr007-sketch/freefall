@@ -1,5 +1,6 @@
 package io.github.colonelpanic8.freefall.skydive
 
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** One deadline from the first foreground-service request through the first live microphone buffer. */
@@ -24,7 +25,7 @@ internal class StartupBudget(
         report(label, now() - started)
     }
 
-    fun failure() = SkydiveFailure("$stage timed out. Check the connection and try again.")
+    fun failure() = SkydiveFailure(t("%s timed out. Check the connection and try again.", stage))
 
     suspend fun <T : Any> run(
         label: String,

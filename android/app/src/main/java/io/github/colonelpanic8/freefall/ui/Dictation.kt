@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.result.contract.ActivityResultContract
+import io.github.colonelpanic8.freefall.t
 
 sealed interface DictationResult {
     data class Heard(
@@ -43,7 +44,7 @@ internal fun dictationResult(
             results
                 ?.firstOrNull { it.isNotBlank() }
                 ?.let { DictationResult.Heard(it.trim()) }
-                ?: DictationResult.Failed("Speech recognition returned no words. Try again.")
+                ?: DictationResult.Failed(t("Speech recognition returned no words. Try again."))
         }
 
         Activity.RESULT_CANCELED -> {
@@ -51,18 +52,18 @@ internal fun dictationResult(
         }
 
         RecognizerIntent.RESULT_NO_MATCH -> {
-            DictationResult.Failed("Speech recognition did not catch any words. Try again.")
+            DictationResult.Failed(t("Speech recognition did not catch any words. Try again."))
         }
 
         RecognizerIntent.RESULT_NETWORK_ERROR -> {
-            DictationResult.Failed("Speech recognition needs a network connection.")
+            DictationResult.Failed(t("Speech recognition needs a network connection."))
         }
 
         RecognizerIntent.RESULT_AUDIO_ERROR -> {
-            DictationResult.Failed("Speech recognition could not record audio.")
+            DictationResult.Failed(t("Speech recognition could not record audio."))
         }
 
         else -> {
-            DictationResult.Failed("Speech recognition failed ($resultCode).")
+            DictationResult.Failed(t("Speech recognition failed (%d).", resultCode))
         }
     }

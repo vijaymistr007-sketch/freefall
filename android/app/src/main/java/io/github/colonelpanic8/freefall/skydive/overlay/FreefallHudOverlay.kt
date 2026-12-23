@@ -41,6 +41,7 @@ import io.github.colonelpanic8.freefall.data.OverlayRestMode
 import io.github.colonelpanic8.freefall.data.SettingsSnapshot
 import io.github.colonelpanic8.freefall.skydive.InputVisual
 import io.github.colonelpanic8.freefall.skydive.ScreenDetail
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.abs
@@ -124,7 +125,7 @@ internal class FreefallHudOverlay(
     private var mode = HudMode.PILL
     private var cardPage = HudCardPage.REPLY
     private var tone = HudTone.LISTENING
-    private var statusText = "Listening"
+    private var statusText = t("Listening")
     private var replyText: String? = null
     private var lastActionText: String? = null
     private var micActive = true
@@ -333,7 +334,7 @@ internal class FreefallHudOverlay(
                     PixelFormat.TRANSLUCENT,
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
-                    title = "Freefall controls"
+                    title = t("Freefall controls")
                     alpha = 1.0f
                     windowAnimations = 0
                     if (Build.VERSION.SDK_INT >= 30) {
@@ -457,7 +458,7 @@ internal class FreefallHudOverlay(
         val wave =
             WaveformButton(windowContext).apply {
                 update(if (micActive) micLevel else null, tone)
-                contentDescription = if (micActive) "Mute microphone" else "Unmute microphone"
+                contentDescription = if (micActive) t("Mute microphone") else t("Unmute microphone")
             }
         attachDrag(wave, onLongPress = null) { actions.onToggleMute() }
         row.addView(wave, LinearLayout.LayoutParams(dp(40), dp(44)))
@@ -477,7 +478,7 @@ internal class FreefallHudOverlay(
         row.addView(status, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         // Stop button: short tap ends session, drag moves pill, NO long-press controls override.
-        val stop = StopCircleButton(windowContext).apply { contentDescription = "End Freefall" }
+        val stop = StopCircleButton(windowContext).apply { contentDescription = t("End Freefall") }
         attachDrag(stop, onLongPress = null) { actions.onEndSession() }
         row.addView(stop, LinearLayout.LayoutParams(dp(36), dp(36)))
         wrapper.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)))
@@ -529,7 +530,7 @@ internal class FreefallHudOverlay(
 
         val title =
             TextView(windowContext).apply {
-                text = if (cardPage == HudCardPage.CONTROLS) "Controls" else statusText
+                text = if (cardPage == HudCardPage.CONTROLS) t("Controls") else statusText
                 setTextColor(if (hasWarning && cardPage == HudCardPage.REPLY) OverlayPalette.AMBER else OverlayPalette.TEXT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -542,7 +543,7 @@ internal class FreefallHudOverlay(
         // 36dp sliders toggle button left of collapse chevron.
         val slidersButton =
             SlidersIconButton(windowContext, active = cardPage == HudCardPage.CONTROLS).apply {
-                contentDescription = if (cardPage == HudCardPage.CONTROLS) "Show reply" else "Show controls"
+                contentDescription = if (cardPage == HudCardPage.CONTROLS) t("Show reply") else t("Show controls")
                 setOnClickListener {
                     cardPage = if (cardPage == HudCardPage.CONTROLS) HudCardPage.REPLY else HudCardPage.CONTROLS
                     render()
@@ -556,7 +557,7 @@ internal class FreefallHudOverlay(
 
         val collapseButton =
             ChevronUpButton(windowContext).apply {
-                contentDescription = "Collapse"
+                contentDescription = t("Collapse")
                 setOnClickListener { setMode(HudMode.PILL) }
             }
         header.addView(collapseButton, LinearLayout.LayoutParams(dp(36), dp(36)))
@@ -798,7 +799,7 @@ internal class FreefallHudOverlay(
             val isSelected = value == selected
             val segment =
                 TextView(windowContext).apply {
-                    text = label
+                    text = t(label)
                     gravity = Gravity.CENTER
                     setTextColor(if (isSelected) OverlayPalette.TOGGLE_ON_TEXT else OverlayPalette.MUTED)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -835,7 +836,7 @@ internal class FreefallHudOverlay(
             }
         row.addView(
             TextView(windowContext).apply {
-                text = label
+                text = t(label)
                 setTextColor(OverlayPalette.TEXT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -864,7 +865,7 @@ internal class FreefallHudOverlay(
             }
         val titleView =
             TextView(windowContext).apply {
-                text = bannerTitle
+                text = t(bannerTitle)
                 setTextColor(if (bannerIsError) OverlayPalette.ERROR_BORDER else OverlayPalette.TEXT)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -873,7 +874,7 @@ internal class FreefallHudOverlay(
 
         val bodyView =
             TextView(windowContext).apply {
-                text = bannerReason
+                text = t(bannerReason)
                 setTextColor(OverlayPalette.REPLY)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 setLineSpacing(dpF(2f), 1f)
@@ -918,7 +919,7 @@ internal class FreefallHudOverlay(
         onClick: () -> Unit,
     ): TextView =
         TextView(windowContext).apply {
-            text = label
+            text = t(label)
             gravity = Gravity.CENTER
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -1151,8 +1152,8 @@ internal class FreefallHudOverlay(
     private fun copyReply() {
         val text = replyText?.takeIf { it.isNotBlank() } ?: return
         val clipboard = windowContext.getSystemService(ClipboardManager::class.java) ?: return
-        clipboard.setPrimaryClip(ClipData.newPlainText("Freefall reply", text))
-        Toast.makeText(windowContext, "Copied reply", Toast.LENGTH_SHORT).show()
+        clipboard.setPrimaryClip(ClipData.newPlainText(t("Freefall reply"), text))
+        Toast.makeText(windowContext, t("Copied reply"), Toast.LENGTH_SHORT).show()
     }
 
     private fun stateAccentColor(): Int =

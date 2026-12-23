@@ -1,6 +1,7 @@
 package io.github.colonelpanic8.freefall.auth
 
 import android.content.Context
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ data class ChatGptAccount(
     val description: String
         get() =
             listOfNotNull(
-                plan?.takeIf { it.isNotBlank() }?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" } ?: "ChatGPT account",
+                plan?.takeIf { it.isNotBlank() }?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" }
+                    ?: t("ChatGPT account"),
                 email?.takeIf { it.isNotBlank() },
             ).joinToString(" · ")
 }
@@ -63,7 +65,7 @@ class ChatGptAccountStore(
 
     override suspend fun current(): ChatGptTokens =
         mutex.withLock {
-            val tokens = stored() ?: error("Sign in with ChatGPT to use Freefall.")
+            val tokens = stored() ?: error(t("Sign in with ChatGPT to use Freefall."))
             if (tokens.expiresAt == 0L || tokens.expiresAt - now() > REFRESH_MARGIN_MILLIS) return@withLock tokens
             val refreshed =
                 try {
@@ -73,10 +75,10 @@ class ChatGptAccountStore(
                 } catch (error: IOException) {
                     throw error
                 } catch (_: Exception) {
-                    error("That ChatGPT sign-in has expired. Sign in again.")
+                    error(t("That ChatGPT sign-in has expired. Sign in again."))
                 }
             synchronized(this) {
-                check(stored() == tokens) { "The ChatGPT account changed during sign-in." }
+                check(stored() == tokens) { t("The ChatGPT account changed during sign-in.") }
                 save(refreshed)
             }
             refreshed

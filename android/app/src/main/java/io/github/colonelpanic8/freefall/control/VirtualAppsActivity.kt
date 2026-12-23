@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.doOnPreDraw
 import io.github.colonelpanic8.freefall.FreefallApplication
+import io.github.colonelpanic8.freefall.t
 import io.github.colonelpanic8.freefall.ui.FreefallTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,11 +92,11 @@ class VirtualAppsActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     when {
                         apps == null -> {
-                            Box(contentAlignment = Alignment.Center) { Text("Loading apps…") }
+                            Box(contentAlignment = Alignment.Center) { Text(t("Loading apps…")) }
                         }
 
                         apps.isEmpty() -> {
-                            Box(contentAlignment = Alignment.Center) { Text("No apps available") }
+                            Box(contentAlignment = Alignment.Center) { Text(t("No apps available")) }
                         }
 
                         else -> {
@@ -169,7 +170,7 @@ private fun AppsGrid(
         error = null
     }
     Column(Modifier.safeDrawingPadding().padding(horizontal = 12.dp)) {
-        Text("Apps", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(8.dp))
+        Text(t("Apps"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(8.dp))
         OutlinedTextField(
             value = query,
             onValueChange = {
@@ -177,11 +178,11 @@ private fun AppsGrid(
                 error = null
             },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search apps") },
+            placeholder = { Text(t("Search apps")) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, contentDescription = "Clear search") }
+                    IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, contentDescription = t("Clear search")) }
                 }
             },
             keyboardOptions = KeyboardOptions(showKeyboardOnFocus = false),
@@ -189,7 +190,7 @@ private fun AppsGrid(
             singleLine = true,
         )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp)) }
-        if (matches.isEmpty()) Text("No matching apps", modifier = Modifier.padding(16.dp))
+        if (matches.isEmpty()) Text(t("No matching apps"), modifier = Modifier.padding(16.dp))
         key(query) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(80.dp),
@@ -199,7 +200,7 @@ private fun AppsGrid(
                     Column(
                         modifier =
                             Modifier
-                                .clickable { error = if (open(entry)) null else "Couldn’t open ${entry.label} on this display." }
+                                .clickable { error = if (open(entry)) null else t("Couldn’t open %s on this display.", entry.label) }
                                 .heightIn(min = 100.dp)
                                 .padding(horizontal = 2.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,

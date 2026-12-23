@@ -1,5 +1,6 @@
 package io.github.colonelpanic8.freefall.auth
 
+import io.github.colonelpanic8.freefall.t
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -73,14 +74,14 @@ class ChatGptLogin(
         val body = buildJsonObject { put("client_id", ChatGpt.CLIENT_ID) }
         val response =
             postJson("$issuer/api/accounts/deviceauth/usercode", body) { code, text ->
-                check(code != 404) { "This account cannot sign in by device code." }
+                check(code != 404) { t("This account cannot sign in by device code.") }
                 error(authErrorMessage(code, text))
             }
         val interval = (response.str("interval")?.trim()?.toLongOrNull() ?: 5L).coerceIn(1L, 60L)
         return ChatGptDeviceCode(
-            userCode = requireNotNull(response.str("user_code")) { "The account returned no sign-in code." },
+            userCode = requireNotNull(response.str("user_code")) { t("The account returned no sign-in code.") },
             verificationUrl = "$issuer/codex/device",
-            deviceAuthId = requireNotNull(response.str("device_auth_id")) { "The account returned no sign-in code." },
+            deviceAuthId = requireNotNull(response.str("device_auth_id")) { t("The account returned no sign-in code.") },
             pollSeconds = interval,
         )
     }
@@ -115,7 +116,7 @@ class ChatGptLogin(
             delay(code.pollSeconds * 1000)
         }
         unreachable?.takeUnless { reached }?.let { throw it }
-        error("That sign-in code expired before it was approved.")
+        error(t("That sign-in code expired before it was approved."))
     }
 
     private suspend fun exchange(granted: JsonObject): ChatGptTokens {
@@ -156,7 +157,7 @@ class ChatGptLogin(
     ): ChatGptTokens {
         val idToken = response.str("id_token") ?: previous?.idToken
         val accessToken = response.str("access_token") ?: previous?.accessToken
-        check(idToken != null && accessToken != null) { "The account returned no usable tokens." }
+        check(idToken != null && accessToken != null) { t("The account returned no usable tokens.") }
         val claims = chatGptClaims(idToken)
         return ChatGptTokens(
             idToken = idToken,
@@ -192,7 +193,7 @@ class ChatGptLogin(
                 val text = response.body.string()
                 if (!response.isSuccessful) return@awaitResponse onFailure(response.code, text)
                 runCatching { json.parseToJsonElement(text).jsonObject }
-                    .getOrElse { error("The account returned an unreadable sign-in response.") }
+                    .getOrElse { error(t("The account returned an unreadable sign-in response.")) }
             }
         }
 
@@ -242,5 +243,5 @@ internal fun authErrorMessage(
             ?: parsed?.str("detail")
             ?: parsed?.obj("error")?.str("message")
             ?: parsed?.str("error")
-    return "ChatGPT sign-in failed ($code): ${(message ?: body).trim().take(200)}"
+    return t("ChatGPT sign-in failed (%d): %s", code, (message ?: body).trim().take(200))
 }

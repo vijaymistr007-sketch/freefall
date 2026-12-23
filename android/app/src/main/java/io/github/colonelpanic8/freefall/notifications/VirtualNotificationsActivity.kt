@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.colonelpanic8.freefall.FreefallApplication
 import io.github.colonelpanic8.freefall.control.sessionDisplay
+import io.github.colonelpanic8.freefall.t
 import io.github.colonelpanic8.freefall.ui.FreefallTheme
 
 /**
@@ -114,14 +115,14 @@ private fun VirtualNotificationsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Notifications (${items.size})",
+                    text = t("Notifications (%d)", items.size),
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (permitted && items.any { it.clearable }) {
-                        TextButton(onClick = onClearAll) { Text("Clear all") }
+                        TextButton(onClick = onClearAll) { Text(t("Clear all")) }
                     }
-                    TextButton(onClick = onClose) { Text("Close") }
+                    TextButton(onClick = onClose) { Text(t("Close")) }
                 }
             }
         },
@@ -137,15 +138,17 @@ private fun VirtualNotificationsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Notification access not enabled", style = MaterialTheme.typography.titleMedium)
+                Text(t("Notification access not enabled"), style = MaterialTheme.typography.titleMedium)
                 Text(
                     text =
-                        "Open Freefall → Settings → Voice assistant → Notification access " +
-                            "to let the virtual display read notifications.",
+                        t(
+                            "Open Freefall → Settings → Voice assistant → Notification access " +
+                                "to let the virtual display read notifications.",
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-                Button(onClick = onClose) { Text("Close") }
+                Button(onClick = onClose) { Text(t("Close")) }
             }
         } else if (items.isEmpty()) {
             Column(
@@ -158,8 +161,8 @@ private fun VirtualNotificationsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("No active notifications", style = MaterialTheme.typography.titleMedium)
-                Button(onClick = onClose) { Text("Close") }
+                Text(t("No active notifications"), style = MaterialTheme.typography.titleMedium)
+                Button(onClick = onClose) { Text(t("Close")) }
             }
         } else {
             LazyColumn(
@@ -217,7 +220,7 @@ private fun VirtualNotificationsScreen(
                                     modifier = Modifier.heightIn(min = 36.dp),
                                     border = BorderStroke(1.dp, colors.outlineVariant),
                                 ) {
-                                    Text("Open", style = MaterialTheme.typography.labelMedium)
+                                    Text(t("Open"), style = MaterialTheme.typography.labelMedium)
                                 }
                                 item.actions.forEach { action ->
                                     OutlinedButton(
@@ -233,7 +236,7 @@ private fun VirtualNotificationsScreen(
                                         onClick = { onDismiss(item) },
                                         modifier = Modifier.heightIn(min = 36.dp),
                                     ) {
-                                        Text("Dismiss", style = MaterialTheme.typography.labelMedium)
+                                        Text(t("Dismiss"), style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }

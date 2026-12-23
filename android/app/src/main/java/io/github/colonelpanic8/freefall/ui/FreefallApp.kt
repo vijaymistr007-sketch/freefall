@@ -93,6 +93,7 @@ import io.github.colonelpanic8.freefall.data.ThemeMode
 import io.github.colonelpanic8.freefall.data.TtsMode
 import io.github.colonelpanic8.freefall.skydive.SessionPhase
 import io.github.colonelpanic8.freefall.skydive.VirtualPreviewFrame
+import io.github.colonelpanic8.freefall.t
 import kotlin.math.hypot
 
 @Composable
@@ -255,7 +256,7 @@ internal fun FreefallApp(
                                 LeadGlyph(LeadGlyphKind.SQUARE, Color.White)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = if (canInterrupt && !session.virtualDisplay) "End" else "End Freefall",
+                                    text = if (canInterrupt && !session.virtualDisplay) t("End") else t("End Freefall"),
                                     style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -269,7 +270,7 @@ internal fun FreefallApp(
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                                 ) {
                                     Text(
-                                        text = "Interrupt",
+                                        text = t("Interrupt"),
                                         style = MaterialTheme.typography.labelLarge,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -284,7 +285,7 @@ internal fun FreefallApp(
                                 ) {
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Resume", style = MaterialTheme.typography.labelLarge)
+                                    Text(t("Resume"), style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                         }
@@ -303,7 +304,7 @@ internal fun FreefallApp(
                                         LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.onPrimary)
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = if (virtualDisplaySupported) "Share screen" else "Start listening",
+                                            text = if (virtualDisplaySupported) t("Share screen") else t("Start listening"),
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -324,7 +325,7 @@ internal fun FreefallApp(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = if (screenControl.shizukuReady) "Voice assistant" else "Set up Shizuku",
+                                            text = if (screenControl.shizukuReady) t("Voice assistant") else t("Set up Shizuku"),
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -339,7 +340,7 @@ internal fun FreefallApp(
                         ComposerBar(
                             draft = draft,
                             onDraftChange = { draft = it },
-                            placeholder = if (session.active) "Ask a follow-up…" else "Type a request…",
+                            placeholder = if (session.active) t("Ask a follow-up…") else t("Type a request…"),
                             onSend = {
                                 val text = draft.trim()
                                 if (text.isNotEmpty()) {
@@ -437,11 +438,11 @@ private fun FreefallTopBar(
                         Text(
                             text =
                                 when {
-                                    session.phase == SessionPhase.CONNECTING -> "Connecting"
-                                    session.speaking -> "Speaking"
-                                    session.assistantMode -> "Assistant"
-                                    session.virtualDisplay -> "Virtual"
-                                    else -> "Paused"
+                                    session.phase == SessionPhase.CONNECTING -> t("Connecting")
+                                    session.speaking -> t("Speaking")
+                                    session.assistantMode -> t("Assistant")
+                                    session.virtualDisplay -> t("Virtual")
+                                    else -> t("Paused")
                                 },
                             style = MaterialTheme.typography.labelMedium,
                             color =
@@ -460,7 +461,7 @@ private fun FreefallTopBar(
             ) {
                 Icon(
                     Icons.Filled.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = t("Settings"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -499,13 +500,14 @@ private fun ReadyAndSetupContent(
     ) {
         StatusChip(
             label =
-                account?.plan?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" } ?: if (account != null) "ChatGPT" else "Sign in",
+                account?.plan?.let { "ChatGPT ${it.replaceFirstChar(Char::uppercase)}" }
+                    ?: if (account != null) "ChatGPT" else t("Sign in"),
             active = account != null,
             accent = if (account != null) colors.primary else extra.amber,
             onClick = { if (account == null) onStartSignIn() else onOpenSettings() },
         )
         StatusChip(
-            label = screenControl.activeRoute?.label ?: "Screen control",
+            label = screenControl.activeRoute?.label ?: t("Screen control"),
             active = screenControl.ready,
             accent = if (screenControl.ready) colors.primary else extra.amber,
             onClick = {
@@ -513,7 +515,7 @@ private fun ReadyAndSetupContent(
             },
         )
         StatusChip(
-            label = if (canDrawOverlay) "Overlay on" else "Overlay off",
+            label = if (canDrawOverlay) t("Overlay on") else t("Overlay off"),
             active = canDrawOverlay,
             accent = if (canDrawOverlay) colors.primary else colors.onSurfaceVariant,
             onClick = {
@@ -522,7 +524,7 @@ private fun ReadyAndSetupContent(
         )
         if (virtualDisplaySupported && settings.virtualDisplay) {
             StatusChip(
-                label = "Virtual display",
+                label = t("Virtual display"),
                 active = true,
                 accent = colors.primary,
                 onClick = onOpenSettings,
@@ -548,15 +550,17 @@ private fun ReadyAndSetupContent(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     when {
-                        shizukuErrored -> "Screen control needs attention"
-                        shizukuStopped -> "Shizuku is not running"
-                        else -> "Enable screen control"
+                        shizukuErrored -> t("Screen control needs attention")
+                        shizukuStopped -> t("Shizuku is not running")
+                        else -> t("Enable screen control")
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    shizukuRoute?.detail
-                        ?: "Freefall uses Shizuku (recommended) or local Portal to stream your screen and perform taps.",
+                    t(
+                        shizukuRoute?.detail
+                            ?: "Freefall uses Shizuku (recommended) or local Portal to stream your screen and perform taps.",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -566,11 +570,11 @@ private fun ReadyAndSetupContent(
                 ) {
                     if (shizukuErrored) {
                         Button(onClick = onRestartShizuku, shape = CircleShape, modifier = Modifier.heightIn(min = 40.dp)) {
-                            Text("Restart helper")
+                            Text(t("Restart helper"))
                         }
                     } else if (shizukuStopped) {
                         Button(onClick = onOpenShizuku, shape = CircleShape, modifier = Modifier.heightIn(min = 40.dp)) {
-                            Text("Open Shizuku")
+                            Text(t("Open Shizuku"))
                         }
                         OutlinedButton(
                             onClick = onRequestShizuku,
@@ -578,11 +582,11 @@ private fun ReadyAndSetupContent(
                             border = BorderStroke(1.dp, colors.outlineVariant),
                             modifier = Modifier.heightIn(min = 40.dp),
                         ) {
-                            Text("Check Shizuku")
+                            Text(t("Check Shizuku"))
                         }
                     } else if (shizukuSupported) {
                         Button(onClick = onRequestShizuku, shape = CircleShape, modifier = Modifier.heightIn(min = 40.dp)) {
-                            Text("Allow Shizuku")
+                            Text(t("Allow Shizuku"))
                         }
                     }
                     if (showOpenShizuku && !shizukuStopped) {
@@ -592,7 +596,7 @@ private fun ReadyAndSetupContent(
                             border = BorderStroke(1.dp, colors.outlineVariant),
                             modifier = Modifier.heightIn(min = 40.dp),
                         ) {
-                            Text("Open Shizuku")
+                            Text(t("Open Shizuku"))
                         }
                     }
                     OutlinedButton(
@@ -601,7 +605,7 @@ private fun ReadyAndSetupContent(
                         border = BorderStroke(1.dp, colors.outlineVariant),
                         modifier = Modifier.heightIn(min = 40.dp),
                     ) {
-                        Text("Configure Portal")
+                        Text(t("Configure Portal"))
                     }
                 }
             }
@@ -622,9 +626,9 @@ private fun ReadyAndSetupContent(
             ) {
                 Icon(DictateIcon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Live microphone", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Live microphone"), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (settings.liveMic) "Speak requests over any app" else "Type or dictate requests",
+                        if (settings.liveMic) t("Speak requests over any app") else t("Type or dictate requests"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -639,19 +643,19 @@ private fun ReadyAndSetupContent(
             ) {
                 FreefallMark(size = 22.dp)
                 Column(Modifier.weight(1f)) {
-                    Text("Skydive overlay", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Skydive overlay"), style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (canDrawOverlay) {
-                            if (settings.floatingPill) "Drawings, tap ripples, and HUD pill" else "Drawings and tap ripples"
+                            if (settings.floatingPill) t("Drawings, tap ripples, and HUD pill") else t("Drawings and tap ripples")
                         } else {
-                            "Replies in Freefall and notification"
+                            t("Replies in Freefall and notification")
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
                 }
                 if (!canDrawOverlay && Build.VERSION.SDK_INT >= 26) {
-                    TextButton(onClick = { context.openOverlayPermissionSettings() }) { Text("Allow") }
+                    TextButton(onClick = { context.openOverlayPermissionSettings() }) { Text(t("Allow")) }
                 } else {
                     Text(
                         settings.effort,
@@ -674,7 +678,7 @@ private fun ReadyAndSetupContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("Explain this screen", "Open Clock", "Point out Wi-Fi settings").forEach { sample ->
+            listOf(t("Explain this screen"), t("Open Clock"), t("Point out Wi-Fi settings")).forEach { sample ->
                 Surface(
                     onClick = { onPickSuggestion(sample) },
                     shape = CircleShape,
@@ -693,7 +697,7 @@ private fun ReadyAndSetupContent(
     }
 
     if (!lastReply.isNullOrBlank()) {
-        ReplyCard(reply = lastReply, label = "LAST REPLY")
+        ReplyCard(reply = lastReply, label = t("LAST REPLY"))
     }
     if (!lastSummary.isNullOrBlank()) {
         Text(
@@ -719,11 +723,11 @@ private fun SignInCard(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Sign in with ChatGPT", style = MaterialTheme.typography.titleMedium)
+            Text(t("Sign in with ChatGPT"), style = MaterialTheme.typography.titleMedium)
             when (signInState) {
                 SignInState.Idle -> {
                     Text(
-                        "Freefall connects directly to OpenAI Skydive using your ChatGPT subscription.",
+                        t("Freefall connects directly to OpenAI Skydive using your ChatGPT subscription."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -732,7 +736,7 @@ private fun SignInCard(
                         shape = CircleShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
-                        Text("Sign in with device code", style = MaterialTheme.typography.labelLarge)
+                        Text(t("Sign in with device code"), style = MaterialTheme.typography.labelLarge)
                     }
                 }
 
@@ -742,13 +746,13 @@ private fun SignInCard(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Text("Requesting sign-in code…", style = MaterialTheme.typography.bodyMedium)
+                        Text(t("Requesting sign-in code…"), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
 
                 is SignInState.Waiting -> {
                     Text(
-                        "Enter this one-time code in your browser to approve Freefall:",
+                        t("Enter this one-time code in your browser to approve Freefall:"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -773,16 +777,16 @@ private fun SignInCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         OutlinedButton(
-                            onClick = { copyText(context, signInState.userCode, "Sign-in code") },
+                            onClick = { copyText(context, signInState.userCode, t("Sign-in code")) },
                             shape = CircleShape,
                             border = BorderStroke(1.dp, colors.outlineVariant),
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                         ) {
-                            Text("Copy code")
+                            Text(t("Copy code"))
                         }
                         Button(
                             onClick = {
-                                copyText(context, signInState.userCode, "Sign-in code")
+                                copyText(context, signInState.userCode, t("Sign-in code"))
                                 runCatching {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, signInState.verificationUrl.toUri()))
                                 }
@@ -790,7 +794,7 @@ private fun SignInCard(
                             shape = CircleShape,
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                         ) {
-                            Text("Open browser")
+                            Text(t("Open browser"))
                         }
                     }
                     Row(
@@ -803,9 +807,9 @@ private fun SignInCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                            Text("Waiting for approval…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                            Text(t("Waiting for approval…"), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                         }
-                        TextButton(onClick = onCancelSignIn) { Text("Cancel") }
+                        TextButton(onClick = onCancelSignIn) { Text(t("Cancel")) }
                     }
                 }
 
@@ -816,7 +820,7 @@ private fun SignInCard(
                         shape = CircleShape,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                     ) {
-                        Text("Try again")
+                        Text(t("Try again"))
                     }
                 }
             }
@@ -841,12 +845,12 @@ private fun ActiveSessionContent(
             Text(
                 text =
                     when {
-                        session.phase == SessionPhase.CONNECTING -> "Connecting…"
-                        session.micIssue != null -> "Microphone unavailable"
-                        session.speaking -> if (session.assistantMode) "Voice assistant speaking" else "Speaking…"
-                        session.assistantMode -> "Voice assistant active"
-                        session.virtualDisplay -> "Virtual display active"
-                        else -> "Sharing paused"
+                        session.phase == SessionPhase.CONNECTING -> t("Connecting…")
+                        session.micIssue != null -> t("Microphone unavailable")
+                        session.speaking -> if (session.assistantMode) t("Voice assistant speaking") else t("Speaking…")
+                        session.assistantMode -> t("Voice assistant active")
+                        session.virtualDisplay -> t("Virtual display active")
+                        else -> t("Sharing paused")
                     },
                 style = MaterialTheme.typography.headlineSmall,
             )
@@ -854,7 +858,7 @@ private fun ActiveSessionContent(
                 text =
                     when {
                         session.phase == SessionPhase.CONNECTING -> {
-                            session.statusLine.ifBlank { "Connecting to OpenAI Skydive…" }
+                            session.statusLine.ifBlank { t("Connecting to OpenAI Skydive…") }
                         }
 
                         session.micIssue != null -> {
@@ -863,18 +867,21 @@ private fun ActiveSessionContent(
 
                         session.assistantMode -> {
                             session.statusLine.ifBlank {
-                                "Operating your apps on a virtual display with spoken replies. You can watch below or switch apps."
+                                t("Operating your apps on a virtual display with spoken replies. You can watch below or switch apps.")
                             }
                         }
 
                         session.virtualDisplay -> {
                             session.statusLine.ifBlank {
-                                "Skydive is operating an offscreen virtual display with your apps. You can stay here or switch apps."
+                                t("Skydive is operating an offscreen virtual display with your apps. You can stay here or switch apps.")
                             }
                         }
 
                         else -> {
-                            "Skydive can't see your screen or hear you while Freefall is open. Tap Resume or send a follow-up to return to your app."
+                            t(
+                                "Skydive can't see your screen or hear you while Freefall is open. Tap Resume or send a follow-up " +
+                                    "to return to your app.",
+                            )
                         }
                     },
                 style = MaterialTheme.typography.bodyMedium,
@@ -895,7 +902,7 @@ private fun ActiveSessionContent(
     }
 
     session.latestReply?.takeIf { it.isNotBlank() }?.let { reply ->
-        ReplyCard(reply = reply, label = "LATEST REPLY")
+        ReplyCard(reply = reply, label = t("LATEST REPLY"))
     }
 
     if (session.steps.isNotEmpty()) {
@@ -908,7 +915,7 @@ private fun ActiveSessionContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "PHONE ACTIONS (${session.steps.size})",
+                        text = t("PHONE ACTIONS (%d)", session.steps.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -951,11 +958,11 @@ private fun ReplyCard(
                 Text(label, style = MaterialTheme.typography.labelSmall, color = colors.primary)
                 TextButton(
                     onClick = {
-                        copyText(context, reply, "Freefall reply")
+                        copyText(context, reply, t("Freefall reply"))
                         copied = true
                     },
                 ) {
-                    Text(if (copied) "Copied" else "Copy")
+                    Text(if (copied) t("Copied") else t("Copy"))
                 }
             }
             SelectionContainer {
@@ -988,13 +995,13 @@ private fun ErrorBanner(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = message,
+                    text = t(message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onErrorContainer,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onDismiss) {
-                    Text("Dismiss", color = colors.onErrorContainer)
+                    Text(t("Dismiss"), color = colors.onErrorContainer)
                 }
             }
             if (onRestartShizuku != null || onOpenShizuku != null) {
@@ -1009,7 +1016,7 @@ private fun ErrorBanner(
                             border = BorderStroke(1.dp, colors.error),
                             modifier = Modifier.heightIn(min = 36.dp),
                         ) {
-                            Text("Restart helper", color = colors.onErrorContainer)
+                            Text(t("Restart helper"), color = colors.onErrorContainer)
                         }
                     }
                     if (onOpenShizuku != null) {
@@ -1019,7 +1026,7 @@ private fun ErrorBanner(
                             border = BorderStroke(1.dp, colors.error),
                             modifier = Modifier.heightIn(min = 36.dp),
                         ) {
-                            Text("Open Shizuku", color = colors.onErrorContainer)
+                            Text(t("Open Shizuku"), color = colors.onErrorContainer)
                         }
                     }
                 }
@@ -1102,7 +1109,7 @@ private fun ComposerBar(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (hasText) SendIcon else DictateIcon,
-                    contentDescription = if (hasText) "Send" else "Dictate",
+                    contentDescription = if (hasText) t("Send") else t("Dictate"),
                     tint = if (hasText) colors.onPrimary else colors.onSurface,
                     modifier = Modifier.size(20.dp),
                 )
@@ -1135,13 +1142,13 @@ private fun VirtualDisplayPreviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "VIRTUAL DISPLAY",
+                    text = t("VIRTUAL DISPLAY"),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.primary,
                 )
                 if (preview != null) {
                     TextButton(onClick = { expanded = true }) {
-                        Text("Expand")
+                        Text(t("Expand"))
                     }
                 }
             }
@@ -1162,21 +1169,21 @@ private fun VirtualDisplayPreviewCard(
                         modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                         border = BorderStroke(1.dp, colors.outlineVariant),
                     ) {
-                        Text("Back", style = MaterialTheme.typography.labelLarge)
+                        Text(t("Back"), style = MaterialTheme.typography.labelLarge)
                     }
                     OutlinedButton(
                         onClick = onHome,
                         modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                         border = BorderStroke(1.dp, colors.outlineVariant),
                     ) {
-                        Text("Home", style = MaterialTheme.typography.labelLarge)
+                        Text(t("Home"), style = MaterialTheme.typography.labelLarge)
                     }
                     OutlinedButton(
                         onClick = onNotifications,
                         modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                         border = BorderStroke(1.dp, colors.outlineVariant),
                     ) {
-                        Text("Notifs", style = MaterialTheme.typography.labelLarge)
+                        Text(t("Notifs"), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             } else {
@@ -1187,7 +1194,7 @@ private fun VirtualDisplayPreviewCard(
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     Text(
-                        text = "Waiting for virtual display frame…",
+                        text = t("Waiting for virtual display frame…"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -1235,27 +1242,27 @@ private fun VirtualDisplayPreviewCard(
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             border = BorderStroke(1.dp, colors.outlineVariant),
                         ) {
-                            Text("Back")
+                            Text(t("Back"))
                         }
                         OutlinedButton(
                             onClick = onHome,
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             border = BorderStroke(1.dp, colors.outlineVariant),
                         ) {
-                            Text("Home")
+                            Text(t("Home"))
                         }
                         OutlinedButton(
                             onClick = onNotifications,
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             border = BorderStroke(1.dp, colors.outlineVariant),
                         ) {
-                            Text("Notifs")
+                            Text(t("Notifs"))
                         }
                         Button(
                             onClick = { expanded = false },
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                         ) {
-                            Text("Close")
+                            Text(t("Close"))
                         }
                     }
                 }
@@ -1276,7 +1283,7 @@ private fun VirtualDisplayViewport(
     val shape = RoundedCornerShape(10.dp)
     Image(
         bitmap = imageBitmap,
-        contentDescription = "Live virtual display preview",
+        contentDescription = t("Live virtual display preview"),
         contentScale = ContentScale.FillBounds,
         modifier =
             modifier
@@ -1322,5 +1329,5 @@ private fun copyText(
 ) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, value))
-    Toast.makeText(context, "Copied $label", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, t("Copied %s", label), Toast.LENGTH_SHORT).show()
 }

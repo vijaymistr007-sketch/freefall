@@ -5,6 +5,7 @@ import io.github.colonelpanic8.freefall.auth.str
 import io.github.colonelpanic8.freefall.control.PortalCommand
 import io.github.colonelpanic8.freefall.control.ScreenPoint
 import io.github.colonelpanic8.freefall.control.ScreenPrimitives
+import io.github.colonelpanic8.freefall.t
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -92,14 +93,14 @@ internal class SkydiveCommands(
                     cursor = optionalPoint(this, cursor)
                     val count = (this["count"] ?: this["clicks"])?.let { (it as? JsonPrimitive)?.intOrNull ?: invalid() } ?: 1
                     val button = if ("button" in this) str("button") ?: invalid() else "left"
-                    if (held.isNotEmpty()) throw SkydiveRejected("a modifier key is held")
+                    if (held.isNotEmpty()) throw SkydiveRejected(t("a modifier key is held"))
                     val point = screen(cursor)
                     when (button) {
                         "left" -> {
                             require(count in 1..3)
                             ScreenCommand.Input(
                                 ScreenPrimitives.tap(point),
-                                "Tap (${point.x}, ${point.y})",
+                                t("Tap (%s, %s)", point.x, point.y),
                                 count,
                                 visual = InputVisual.Tap(point),
                             )
@@ -109,7 +110,7 @@ internal class SkydiveCommands(
                             require(count == 1)
                             ScreenCommand.Input(
                                 ScreenPrimitives.swipe(point, point, ScreenPrimitives.LONG_PRESS_MS),
-                                "Long press",
+                                t("Long press"),
                                 visual = InputVisual.Tap(point, longPress = true),
                             )
                         }
@@ -165,7 +166,7 @@ internal class SkydiveCommands(
                     val endPoint = screen(ScreenPoint(ex, ey))
                     ScreenCommand.Input(
                         ScreenPrimitives.swipe(startPoint, endPoint, 300),
-                        "Scroll",
+                        t("Scroll"),
                         visual = InputVisual.Swipe(startPoint, endPoint, 300),
                     )
                 }
@@ -214,8 +215,10 @@ internal class SkydiveCommands(
 
                 "computer.confirm" -> {
                     throw SkydiveFailure(
-                        "Skydive asked for confirmation before continuing. Freefall cannot relay that yet, so the session stopped. " +
-                            "Check the phone.",
+                        t(
+                            "Skydive asked for confirmation before continuing. Freefall cannot relay that yet, so the session stopped. " +
+                                "Check the phone.",
+                        ),
                     )
                 }
 
@@ -241,14 +244,14 @@ internal class SkydiveCommands(
         if (body == "apps") {
             return ScreenCommand.Input(
                 command = ScreenPrimitives.global(ScreenPrimitives.GLOBAL_HOME),
-                detail = "Open apps",
+                detail = t("Open apps"),
                 kind = "apps",
             )
         }
         if (body == "notifications" || body == "notifs" || body == "notification" || body == "shade") {
             return ScreenCommand.Input(
                 command = ScreenPrimitives.global(ScreenPrimitives.GLOBAL_NOTIFICATIONS),
-                detail = "Open notifications",
+                detail = t("Open notifications"),
                 kind = "notifications",
             )
         }
@@ -399,7 +402,7 @@ internal class SkydiveCommands(
         val endA = if (zoomIn) outerA else innerA
         val startB = if (zoomIn) innerB else outerB
         val endB = if (zoomIn) outerB else innerB
-        val label = if (zoomIn) "Zoom in" else "Zoom out"
+        val label = if (zoomIn) t("Zoom in") else t("Zoom out")
         return ScreenCommand.Input(
             command = ScreenPrimitives.pinch(startA, endA, startB, endB, scale.durationMs),
             detail = "$label ($cx, $cy)",
@@ -410,7 +413,7 @@ internal class SkydiveCommands(
 
     private fun text(value: String): ScreenCommand.Input {
         require(value.isNotEmpty())
-        return ScreenCommand.Input(ScreenPrimitives.inputCommand(value, clear = false), "Type text")
+        return ScreenCommand.Input(ScreenPrimitives.inputCommand(value, clear = false), t("Type text"))
     }
 
     fun clearInk() = ScreenCommand.Draw(ink.clear())

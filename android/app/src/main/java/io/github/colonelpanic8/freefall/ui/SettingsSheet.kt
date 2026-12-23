@@ -69,12 +69,13 @@ import io.github.colonelpanic8.freefall.data.OverlayRestMode
 import io.github.colonelpanic8.freefall.data.SettingsSnapshot
 import io.github.colonelpanic8.freefall.data.ThemeMode
 import io.github.colonelpanic8.freefall.data.TtsMode
+import io.github.colonelpanic8.freefall.t
 
 internal fun Context.openOverlayPermissionSettings() {
     try {
         startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri()))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, "Allow Freefall to display over other apps in Android settings.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, t("Allow Freefall to display over other apps in Android settings."), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -85,7 +86,7 @@ internal fun Context.openAssistantSettings() {
         try {
             startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Open Android Settings → Apps → Default apps → Digital assistant app.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("Open Android Settings → Apps → Default apps → Digital assistant app."), Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -94,7 +95,7 @@ internal fun Context.openNotificationListenerSettings() {
     try {
         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, "Open Android Settings → Notifications → Notification read, reply & control.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, t("Open Android Settings → Notifications → Notification read, reply & control."), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -105,7 +106,7 @@ internal fun Context.openBatteryOptimizationSettings() {
         try {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Set Freefall battery usage to Unrestricted in Android Settings.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("Set Freefall battery usage to Unrestricted in Android Settings."), Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -200,8 +201,8 @@ internal fun SettingsSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Settings", style = MaterialTheme.typography.titleLarge)
-                TextButton(onClick = onDismiss) { Text("Done") }
+                Text(t("Settings"), style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = onDismiss) { Text(t("Done")) }
             }
 
             // 1. Reasoning effort
@@ -237,10 +238,10 @@ internal fun SettingsSheet(
             SectionLabel("VOICE ASSISTANT")
             val assistantSummary =
                 buildList {
-                    if (virtualDisplaySupported && settings.assistantHandsFree) add("Hands-free virtual display")
-                    if (settings.allowLockedAssistant) add("Allowed while locked")
-                    if (canReadNotifications && settings.shareNotificationSummary) add("Notification summaries on")
-                    if (isEmpty()) add("Gesture and speech settings")
+                    if (virtualDisplaySupported && settings.assistantHandsFree) add(t("Hands-free virtual display"))
+                    if (settings.allowLockedAssistant) add(t("Allowed while locked"))
+                    if (canReadNotifications && settings.shareNotificationSummary) add(t("Notification summaries on"))
+                    if (isEmpty()) add(t("Gesture and speech settings"))
                 }.joinToString(" · ")
             BorderedCard(
                 modifier = Modifier.clickable { page = SettingsPage.VOICE_ASSISTANT },
@@ -251,7 +252,7 @@ internal fun SettingsSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Voice assistant", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Voice assistant"), style = MaterialTheme.typography.titleMedium)
                         Text(
                             assistantSummary,
                             style = MaterialTheme.typography.bodyMedium,
@@ -259,7 +260,7 @@ internal fun SettingsSheet(
                         )
                     }
                     Text(
-                        text = "Configure ›",
+                        text = t("Configure ›"),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -283,21 +284,21 @@ internal fun SettingsSheet(
                                 modifier = Modifier.heightIn(min = 40.dp),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
-                                Text("Allow Shizuku", style = MaterialTheme.typography.labelLarge)
+                                Text(t("Allow Shizuku"), style = MaterialTheme.typography.labelLarge)
                             }
                             OutlinedButton(
                                 onClick = onOpenShizuku,
                                 modifier = Modifier.heightIn(min = 40.dp),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
-                                Text("Open Shizuku", style = MaterialTheme.typography.labelLarge)
+                                Text(t("Open Shizuku"), style = MaterialTheme.typography.labelLarge)
                             }
                             OutlinedButton(
                                 onClick = onRestartShizuku,
                                 modifier = Modifier.heightIn(min = 40.dp),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
-                                Text("Restart", style = MaterialTheme.typography.labelLarge)
+                                Text(t("Restart"), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                         OutlinedButton(
@@ -312,7 +313,7 @@ internal fun SettingsSheet(
                     if (showPortalEditor) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text(
-                            "Local Portal server (127.0.0.1)",
+                            t("Local Portal server (127.0.0.1)"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -323,7 +324,7 @@ internal fun SettingsSheet(
                             OutlinedTextField(
                                 value = portalPortText,
                                 onValueChange = { portalPortText = it.filter(Char::isDigit).take(5) },
-                                label = { Text("Port") },
+                                label = { Text(t("Port")) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(0.35f),
@@ -331,7 +332,7 @@ internal fun SettingsSheet(
                             OutlinedTextField(
                                 value = portalTokenText,
                                 onValueChange = { portalTokenText = it },
-                                label = { Text(if (settings.hasPortalToken) "Replace token" else "Bearer token") },
+                                label = { Text(if (settings.hasPortalToken) t("Replace token") else t("Bearer token")) },
                                 singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
                                 modifier = Modifier.weight(0.65f),
@@ -341,7 +342,7 @@ internal fun SettingsSheet(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            TextButton(onClick = onRefreshRoutes) { Text("Test") }
+                            TextButton(onClick = onRefreshRoutes) { Text(t("Test")) }
                             Button(
                                 onClick = {
                                     val port = portalPortText.toIntOrNull()?.coerceIn(1, 65535) ?: settings.portalPort
@@ -352,7 +353,7 @@ internal fun SettingsSheet(
                                 },
                                 modifier = Modifier.heightIn(min = 40.dp),
                             ) {
-                                Text("Save Portal")
+                                Text(t("Save Portal"))
                             }
                         }
                     }
@@ -368,15 +369,19 @@ internal fun SettingsSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Display over other apps", style = MaterialTheme.typography.titleMedium)
+                            Text(t("Display over other apps"), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (canDrawOverlay) "Granted — drawings & HUD pill active" else "Needed for drawings and the HUD pill",
+                                if (canDrawOverlay) {
+                                    t("Granted — drawings & HUD pill active")
+                                } else {
+                                    t("Needed for drawings and the HUD pill")
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (!canDrawOverlay && Build.VERSION.SDK_INT >= 26) {
-                            TextButton(onClick = { context.openOverlayPermissionSettings() }) { Text("Allow") }
+                            TextButton(onClick = { context.openOverlayPermissionSettings() }) { Text(t("Allow")) }
                         } else {
                             LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.primary)
                         }
@@ -395,9 +400,9 @@ internal fun SettingsSheet(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Rest as", style = MaterialTheme.typography.titleMedium)
+                            Text(t("Rest as"), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "How the pill idles after 4 seconds",
+                                t("How the pill idles after 4 seconds"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -454,7 +459,7 @@ internal fun SettingsSheet(
                         Column(Modifier.weight(1f)) {
                             Text(account.description, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "ChatGPT subscription · Skydive WebRTC",
+                                t("ChatGPT subscription · Skydive WebRTC"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -464,7 +469,7 @@ internal fun SettingsSheet(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         ) {
-                            Text("Sign out")
+                            Text(t("Sign out"))
                         }
                     }
                 }
@@ -486,17 +491,17 @@ private fun HeadsetPermissionRow() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = allowed() }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Bluetooth headset", style = MaterialTheme.typography.titleMedium)
+            Text(t("Bluetooth headset"), style = MaterialTheme.typography.titleMedium)
             Text(
                 if (granted) {
-                    "Nearby devices allowed for headset voice commands."
+                    t("Nearby devices allowed for headset voice commands.")
                 } else {
-                    "Optional. Allow Nearby devices to use the mic on the headset that started Freefall."
+                    t("Optional. Allow Nearby devices to use the mic on the headset that started Freefall.")
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        if (!granted) TextButton(onClick = { request.launch(permission) }) { Text("Allow") }
+        if (!granted) TextButton(onClick = { request.launch(permission) }) { Text(t("Allow")) }
     }
 }
 
@@ -535,28 +540,28 @@ private fun VoiceAssistantSettingsPage(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TextButton(onClick = onBack) { Text("‹ Settings") }
-            Text("Voice assistant", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onDone) { Text("Done") }
+            TextButton(onClick = onBack) { Text(t("‹ Settings")) }
+            Text(t("Voice assistant"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onDone) { Text(t("Done")) }
         }
 
         SectionLabel("SETUP")
         BorderedCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    if (signedIn) "Signed in to ChatGPT" else "Sign in to ChatGPT on the main screen.",
+                    if (signedIn) t("Signed in to ChatGPT") else t("Sign in to ChatGPT on the main screen."),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Microphone", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Microphone"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (microphoneGranted) "Permission granted" else "Required for voice requests",
+                            if (microphoneGranted) t("Permission granted") else t("Required for voice requests"),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    if (!microphoneGranted) TextButton(onClick = onRequestMicrophone) { Text("Allow") }
+                    if (!microphoneGranted) TextButton(onClick = onRequestMicrophone) { Text(t("Allow")) }
                 }
                 if (Build.VERSION.SDK_INT >= 37) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -566,18 +571,18 @@ private fun VoiceAssistantSettingsPage(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Shizuku", style = MaterialTheme.typography.titleMedium)
-                        Text(screenControl.shizukuAccess ?: "Checking availability…", style = MaterialTheme.typography.bodyMedium)
+                        Text(t(screenControl.shizukuAccess ?: "Checking availability…"), style = MaterialTheme.typography.bodyMedium)
                     }
                     if (virtualDisplaySupported && !screenControl.shizukuReady) {
-                        TextButton(onClick = onRequestShizuku) { Text("Set up") }
+                        TextButton(onClick = onRequestShizuku) { Text(t("Set up")) }
                     }
                 }
-                Text("Virtual display", style = MaterialTheme.typography.titleMedium)
+                Text(t("Virtual display"), style = MaterialTheme.typography.titleMedium)
                 Text(
                     when {
-                        !virtualDisplaySupported -> "Requires Android 13 or later and Shizuku."
-                        !screenControl.shizukuReady -> "Start Shizuku and allow Freefall to connect."
-                        else -> screenControl.virtualDisplayStatus ?: "Checked when you start a session."
+                        !virtualDisplaySupported -> t("Requires Android 13 or later and Shizuku.")
+                        !screenControl.shizukuReady -> t("Start Shizuku and allow Freefall to connect.")
+                        else -> t(screenControl.virtualDisplayStatus ?: "Checked when you start a session.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -588,14 +593,18 @@ private fun VoiceAssistantSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Digital assistant", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Digital assistant"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            if (defaultAssistant) "Freefall is your default assistant." else "Choose Freefall for the assistant gesture.",
+                            if (defaultAssistant) {
+                                t("Freefall is your default assistant.")
+                            } else {
+                                t("Choose Freefall for the assistant gesture.")
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = { context.openAssistantSettings() }) { Text("Choose") }
+                    TextButton(onClick = { context.openAssistantSettings() }) { Text(t("Choose")) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
@@ -604,19 +613,19 @@ private fun VoiceAssistantSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Notification access", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Notification access"), style = MaterialTheme.typography.titleMedium)
                         Text(
                             if (canReadNotifications) {
-                                "Granted. Opening the virtual notification list shows its contents to Skydive."
+                                t("Granted. Opening the virtual notification list shows its contents to Skydive.")
                             } else {
-                                "Allow Freefall to read, open, and dismiss notifications on the virtual display"
+                                t("Allow Freefall to read, open, and dismiss notifications on the virtual display")
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (!canReadNotifications) {
-                        TextButton(onClick = { context.openNotificationListenerSettings() }) { Text("Allow") }
+                        TextButton(onClick = { context.openNotificationListenerSettings() }) { Text(t("Allow")) }
                     } else {
                         LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.primary)
                     }
@@ -628,19 +637,19 @@ private fun VoiceAssistantSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Unrestricted battery", style = MaterialTheme.typography.titleMedium)
+                        Text(t("Unrestricted battery"), style = MaterialTheme.typography.titleMedium)
                         Text(
                             if (ignoringBatteryOptimizations) {
-                                "Exemption enabled. This may improve connections from sleep."
+                                t("Exemption enabled. This may improve connections from sleep.")
                             } else {
-                                "An exemption may help Freefall reconnect from sleep."
+                                t("An exemption may help Freefall reconnect from sleep.")
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (!ignoringBatteryOptimizations) {
-                        TextButton(onClick = { context.openBatteryOptimizationSettings() }) { Text("Allow") }
+                        TextButton(onClick = { context.openBatteryOptimizationSettings() }) { Text(t("Allow")) }
                     } else {
                         LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.primary)
                     }
@@ -682,9 +691,9 @@ private fun VoiceAssistantSettingsPage(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Speak replies in normal sessions", style = MaterialTheme.typography.titleMedium)
+                    Text(t("Speak replies in normal sessions"), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Voice assistant mode always speaks replies aloud.",
+                        t("Voice assistant mode always speaks replies aloud."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -724,13 +733,13 @@ internal fun SectionLabel(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = title,
+            text = t(title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (trailing != null) {
             Text(
-                text = trailing,
+                text = t(trailing),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -772,8 +781,8 @@ private fun SettingSwitchRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t(title), style = MaterialTheme.typography.titleMedium)
+            Text(t(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = null)
     }
@@ -795,8 +804,8 @@ private fun RouteStatusRow(route: ScreenRouteStatus) {
     ) {
         LeadGlyph(glyph, color)
         Column(Modifier.weight(1f)) {
-            Text(route.label, style = MaterialTheme.typography.titleMedium)
-            Text(route.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t(route.label), style = MaterialTheme.typography.titleMedium)
+            Text(t(route.detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -832,7 +841,7 @@ internal fun SegmentedRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = label,
+                    text = t(label),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     maxLines = 1,

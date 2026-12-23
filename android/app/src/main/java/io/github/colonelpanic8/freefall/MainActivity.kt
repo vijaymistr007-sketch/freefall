@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
             permissionRevision++
             if (!waiting) return@registerForActivityResult
             if (!granted && (voiceAssistant || prompt == null)) {
-                Toast.makeText(this, "Allow microphone access or type a request to start Freefall.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, t("Allow microphone access or type a request to start Freefall."), Toast.LENGTH_LONG).show()
             } else if (voiceAssistant) {
                 freefall.controller.startVoiceAssistant(prompt, ::returnToSharedApp)
             } else {
@@ -245,16 +245,16 @@ class MainActivity : ComponentActivity() {
     private fun launchDictation() {
         dictating = true
         try {
-            dictation.launch("What should Freefall do on your phone?")
+            dictation.launch(t("What should Freefall do on your phone?"))
         } catch (_: ActivityNotFoundException) {
             dictating = false
-            Toast.makeText(this, "No speech recognition app is installed.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("No speech recognition app is installed."), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun returnToSharedApp() {
         if (!isDestroyed && !isFinishing && !moveTaskToBack(true)) {
-            Toast.makeText(this, "Switch to the app you want to share to resume Freefall.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("Switch to the app you want to share to resume Freefall."), Toast.LENGTH_LONG).show()
         }
     }
 
