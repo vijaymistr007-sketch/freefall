@@ -294,13 +294,20 @@ class SkydiveAgent(
     private fun disconnected(event: JsonObject? = null): SessionResult {
         val reason = event?.code("reason")
         return when {
-            event == null -> failure(t("Skydive disconnected."))
-            reason?.endsWith("_error") == true -> failure(t("Skydive closed the session (%s).", reason))
-            else ->
+            event == null -> {
+                failure(t("Skydive disconnected."))
+            }
+
+            reason?.endsWith("_error") == true -> {
+                failure(t("Skydive closed the session (%s).", reason))
+            }
+
+            else -> {
                 result(
                     SessionOutcome.COMPLETED,
                     t("Skydive closed the session%s after %s.", reason?.let { " ($it)" }.orEmpty(), inputSummary),
                 )
+            }
         }
     }
 

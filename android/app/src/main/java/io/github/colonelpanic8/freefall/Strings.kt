@@ -100,7 +100,6 @@ private val ZH =
         "Copied %s" to "已复制：%s",
         "Sign-in code" to "登录码",
         "Freefall reply" to "Freefall 回复",
-
         // Settings
         "Allow Freefall to display over other apps in Android settings." to "请在 Android 设置中允许 Freefall 显示在其他应用上层。",
         "Open Android Settings → Apps → Default apps → Digital assistant app." to
@@ -204,7 +203,6 @@ private val ZH =
         "Use the gesture to stop speech and queued actions. Interrupting starts a new conversation on the " +
             "same display. Wait for Listening before speaking." to
             "使用手势停止语音和排队中的操作。打断会在同一显示上开始新对话。请等待「聆听中」后再说话。",
-
         // HUD overlay
         "Listening" to "聆听中",
         "Freefall controls" to "Freefall 控件",
@@ -226,7 +224,6 @@ private val ZH =
         "medium" to "中",
         "high" to "高",
         "xhigh" to "极高",
-
         // Voice assistant overlay
         "Starting Freefall…" to "正在启动 Freefall…",
         "Mute" to "静音",
@@ -243,7 +240,6 @@ private val ZH =
         "Listening%s" to "聆听中%s",
         "Session ended." to "会话已结束。",
         "Speak a request for Freefall." to "向 Freefall 说出请求。",
-
         // Virtual notifications and apps
         "Notifications (%d)" to "通知 (%d)",
         "Clear all" to "全部清除",
@@ -258,7 +254,6 @@ private val ZH =
         "Clear search" to "清除搜索",
         "No matching apps" to "没有匹配的应用",
         "Couldn’t open %s on this display." to "无法在此显示上打开 %s。",
-
         // Main activity
         "Allow microphone access or type a request to start Freefall." to "请允许麦克风访问，或输入请求以启动 Freefall。",
         "What should Freefall do on your phone?" to "想让 Freefall 在手机上做什么？",
@@ -269,7 +264,6 @@ private val ZH =
         "Speech recognition needs a network connection." to "语音识别需要网络连接。",
         "Speech recognition could not record audio." to "语音识别无法录制音频。",
         "Speech recognition failed (%d)." to "语音识别失败（%d）。",
-
         // Controller, service and notifications
         "Shizuku helper restarted." to "Shizuku 助手服务已重启。",
         "Voice assistant requires Android 13 or later with Shizuku." to "语音助手需要 Android 13 或更高版本以及 Shizuku。",
@@ -317,7 +311,6 @@ private val ZH =
         "Android did not allow Freefall to keep running in the background." to "Android 不允许 Freefall 继续在后台运行。",
         "Live screen session" to "实时屏幕会话",
         "Shown while Freefall is sharing your screen with Skydive." to "当 Freefall 与 Skydive 共享屏幕时显示。",
-
         // Shizuku status messages
         "Shizuku is not installed. Install and start Shizuku to let Freefall control the screen." to
             "未安装 Shizuku。请安装并启动 Shizuku 以让 Freefall 控制屏幕。",
@@ -365,7 +358,6 @@ private val ZH =
         "Unsupported command" to "不支持的命令",
         "Unsupported global action" to "不支持的全局操作",
         "Unsupported key" to "不支持的按键",
-
         // Sign-in
         "This account cannot sign in by device code." to "此账户无法使用设备码登录。",
         "The account returned no sign-in code." to "账户未返回登录码。",
@@ -379,7 +371,6 @@ private val ZH =
         "The ChatGPT account changed during sign-in." to "登录期间 ChatGPT 账户发生了变化。",
         "ChatGPT sign-in failed." to "ChatGPT 登录失败。",
         "ChatGPT sign-in could not reach the network." to "ChatGPT 登录无法连接网络。",
-
         // Portal and session errors
         "Screen control refused the command: %s" to "屏幕控制拒绝了命令：%s",
         "Screen capture was rejected." to "屏幕捕获被拒绝。",
